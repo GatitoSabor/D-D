@@ -139,6 +139,7 @@ export function LocalBoard({
     const host = hostRef.current
     if (!host) return
     let disposed = false
+    let initialized = false
     const boardHost = host
     const app = new Application()
     const cleanups: (() => void)[] = []
@@ -148,6 +149,7 @@ export function LocalBoard({
         background: '#020617',
         resizeTo: boardHost,
       })
+      initialized = true
       if (disposed) {
         app.destroy({ removeView: true })
         return
@@ -242,7 +244,7 @@ export function LocalBoard({
       disposed = true
       cleanups.forEach((cleanup) => cleanup())
       sceneRef.current = null
-      app.destroy({ removeView: true })
+      if (initialized) app.destroy({ removeView: true })
     }
   }, [])
   useEffect(() => {

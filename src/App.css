@@ -152,6 +152,13 @@
   color: #cbd5e1;
   text-align: center;
 }
+.board-message small {
+  display: block;
+  max-width: 42rem;
+  margin-top: 0.75rem;
+  color: #fda4af;
+  font-family: ui-monospace, monospace;
+}
 .danger-button {
   border-color: #be123c !important;
   background: #9f1239 !important;

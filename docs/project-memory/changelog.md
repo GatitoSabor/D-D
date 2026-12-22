@@ -18,3 +18,4 @@
 
 - Añadida ficha de ejemplo y controles para crear, seleccionar, escalar y borrar fichas.
 - Implementado arrastre de fichas en el espacio lógico del tablero.
+- Corregido el desmontaje durante inicialización que impedía abrir el tablero en React Strict Mode.

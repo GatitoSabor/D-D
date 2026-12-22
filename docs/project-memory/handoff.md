@@ -10,6 +10,8 @@ Prueba manual: inicia `npm run dev`, usa **Añadir ficha**, selecciónala, arrá
 
 Si PixiJS no puede iniciar en un navegador, la interfaz mostrará un aviso dentro del tablero sin ocultar el menú.
 
+El ciclo de vida del renderer es compatible con React Strict Mode.
+
 Si Playwright no tiene un navegador descargado, se puede usar Chrome local: `$env:E2E_CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'; npm run test:e2e`.
 
 Siguiente paso: Capa 4, estado y guardado local versionado. Requiere aprobación explícita.

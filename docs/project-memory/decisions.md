@@ -36,6 +36,12 @@
 - Alternativa: importar PixiJS junto con toda la aplicación.
 - Motivo: un fallo de canvas no puede ocultar el menú ni los controles de la mesa.
 
+## 2026-12-22 — Ciclo de vida seguro de PixiJS
+
+- Decisión: destruir la aplicación PixiJS solo después de completar `app.init()`.
+- Alternativa: destruirla de inmediato durante el desmontaje React.
+- Motivo: React Strict Mode puede desmontar una primera instancia mientras el renderer sigue inicializándose.
+
 ## 2026-12-22 — Fichas en coordenadas lógicas
 
 - Decisión: guardar `x`, `y` y `size` de fichas en el espacio del tablero; PixiJS aplica zoom y paneo al contenedor padre.

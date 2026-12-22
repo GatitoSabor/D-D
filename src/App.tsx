@@ -178,7 +178,7 @@ function App() {
           </div>
         </aside>
         <section className="board-panel" aria-label="Tablero">
-          <BoardErrorBoundary>
+          <BoardErrorBoundary key={resetCount}>
             <Suspense
               fallback={
                 <div className="board-message">Cargando tablero local…</div>
