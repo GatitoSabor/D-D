@@ -17,3 +17,15 @@
 - Decisión: invocar los puntos de entrada de Node en los scripts de npm.
 - Alternativa: usar los ejecutables generados en `node_modules/.bin`.
 - Motivo: `cmd.exe` interpreta el carácter `&` presente en la ruta de trabajo actual.
+
+## 2026-12-22 — Cámara local con PixiJS v8
+
+- Decisión: mover y escalar un contenedor `world`; mapa, cuadrícula, fichas y efectos son capas hijas.
+- Alternativa: alterar la posición o escala de cada objeto individual.
+- Motivo: las futuras fichas heredan la cámara y mantienen una estructura de renderizado clara.
+
+## 2026-12-22 — Mapas locales solo en memoria
+
+- Decisión: cargar PNG, JPG y WebP mediante URL de objeto del navegador.
+- Alternativa: subir el archivo a un servicio remoto en esta capa.
+- Motivo: evita cuentas, costos y exposición de archivos antes de la Capa 7.

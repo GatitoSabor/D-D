@@ -1,34 +1,99 @@
+import { useEffect, useState } from 'react'
+import { LocalBoard } from './features/board/LocalBoard'
 import './App.css'
 
 function App() {
+  const [gridSize, setGridSize] = useState(100)
+  const [showGrid, setShowGrid] = useState(true)
+  const [mapUrl, setMapUrl] = useState<string | null>(null)
+  const [mapName, setMapName] = useState('Mapa de ejemplo')
+  const [resetCount, setResetCount] = useState(0)
+  useEffect(
+    () => () => {
+      if (mapUrl) URL.revokeObjectURL(mapUrl)
+    },
+    [mapUrl],
+  )
+  function changeMap(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setMapUrl(URL.createObjectURL(file))
+    setMapName(file.name)
+    setResetCount((count) => count + 1)
+  }
   return (
-    <main className="app-shell">
-      <section className="hero" aria-labelledby="app-title">
-        <p className="eyebrow">Mesa virtual · prototipo local</p>
-        <h1 id="app-title">Mesa 2D</h1>
-        <p className="intro">
-          Una base ligera para reunir a tu grupo alrededor de un mapa. La mesa
-          todavía funciona sin conexión y no guarda información fuera de este
-          navegador.
-        </p>
-        <div className="status-card" role="status">
-          <span className="status-dot" aria-hidden="true" />
-          <div>
-            <strong>Modo local</strong>
-            <p>Sin sala, cuenta ni backend configurados.</p>
-          </div>
+    <main className="tabletop-app">
+      <header className="topbar">
+        <div>
+          <p className="eyebrow">Capa 2 · tablero local</p>
+          <h1>Mesa 2D</h1>
         </div>
-      </section>
-      <section className="next-step" aria-labelledby="next-step-title">
-        <p className="eyebrow">Próxima capa</p>
-        <h2 id="next-step-title">Tablero local</h2>
-        <p>
-          Aquí aparecerán el mapa, la cuadrícula, el zoom y el paneo cuando
-          comience la Capa 2.
-        </p>
+        <div className="connection-status" role="status">
+          <span aria-hidden="true" />
+          Modo local
+        </div>
+      </header>
+      <section className="table-layout" aria-label="Mesa virtual local">
+        <aside className="toolbar" aria-label="Controles del tablero">
+          <div className="control-group">
+            <h2>Mapa</h2>
+            <label className="file-button" htmlFor="map-upload">
+              Cargar mapa
+            </label>
+            <input
+              id="map-upload"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={changeMap}
+            />
+            <p className="control-help" title={mapName}>
+              {mapName}
+            </p>
+          </div>
+          <div className="control-group">
+            <h2>Cuadrícula</h2>
+            <label className="toggle-label">
+              <input
+                type="checkbox"
+                checked={showGrid}
+                onChange={(event) => setShowGrid(event.target.checked)}
+              />
+              Mostrar cuadrícula
+            </label>
+            <label className="range-label" htmlFor="grid-size">
+              Tamaño: {gridSize}
+            </label>
+            <input
+              id="grid-size"
+              type="range"
+              min="40"
+              max="200"
+              step="10"
+              value={gridSize}
+              onChange={(event) => setGridSize(Number(event.target.value))}
+            />
+          </div>
+          <div className="control-group controls-note">
+            <h2>Navegación</h2>
+            <p>Arrastra para desplazar. Usa la rueda para acercar.</p>
+            <button
+              type="button"
+              onClick={() => setResetCount((count) => count + 1)}
+            >
+              Restablecer vista
+            </button>
+          </div>
+        </aside>
+        <section className="board-panel" aria-label="Tablero">
+          <LocalBoard
+            gridSize={gridSize}
+            mapUrl={mapUrl}
+            resetCount={resetCount}
+            showGrid={showGrid}
+          />
+        </section>
       </section>
     </main>
   )
 }
-
 export default App

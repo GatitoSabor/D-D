@@ -9,4 +9,6 @@ React + TypeScript + Vite
           └─ Supabase opcional / multijugador (Capa 6)
 ```
 
-La Capa 1 no usa backend ni persiste datos.
+La Capa 2 usa PixiJS v8 dentro de React. El mundo contiene capas separadas de mapa, cuadrícula, fichas y efectos; el HUD se mantiene fuera del mundo para no verse afectado por cámara.
+
+No usa backend ni persiste datos.

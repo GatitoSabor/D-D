@@ -3,7 +3,7 @@
 | Capa                    | Estado     | Criterio de terminado                               |
 | ----------------------- | ---------- | --------------------------------------------------- |
 | 1. Fundación            | Completada | App local, calidad, pruebas y memoria verificables. |
-| 2. Tablero local        | Pendiente  | PixiJS, mapa, cuadrícula, zoom y paneo.             |
+| 2. Tablero local        | Completada | PixiJS, mapa, cuadrícula, zoom y paneo.             |
 | 3. Miniaturas           | Pendiente  | Fichas editables en coordenadas lógicas.            |
 | 4. Estado y guardado    | Pendiente  | Modelos Zod y persistencia versionada.              |
 | 5. Dados y herramientas | Pendiente  | Dados, historial, distancia y marcadores.           |

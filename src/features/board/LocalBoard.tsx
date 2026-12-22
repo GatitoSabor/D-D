@@ -1,0 +1,197 @@
+import {
+  Application,
+  Assets,
+  Container,
+  Graphics,
+  Sprite,
+  Text,
+  Texture,
+} from 'pixi.js'
+import { useEffect, useRef } from 'react'
+
+const DEFAULT_BOARD = { width: 2400, height: 1600 }
+const MIN_SCALE = 0.2
+const MAX_SCALE = 3
+type Props = {
+  gridSize: number
+  mapUrl: string | null
+  resetCount: number
+  showGrid: boolean
+}
+type Scene = {
+  app: Application
+  world: Container
+  map: Container
+  grid: Graphics
+  width: number
+  height: number
+}
+function drawGrid(scene: Scene, gridSize: number, show: boolean) {
+  scene.grid.clear()
+  if (!show) return
+  for (let x = 0; x <= scene.width; x += gridSize)
+    scene.grid.moveTo(x, 0).lineTo(x, scene.height)
+  for (let y = 0; y <= scene.height; y += gridSize)
+    scene.grid.moveTo(0, y).lineTo(scene.width, y)
+  scene.grid.stroke({ color: 0xe2e8f0, alpha: 0.38, width: 1 })
+}
+function fit(scene: Scene) {
+  const scale = Math.max(
+    MIN_SCALE,
+    Math.min(
+      (scene.app.screen.width - 64) / scene.width,
+      (scene.app.screen.height - 64) / scene.height,
+      1,
+    ),
+  )
+  scene.world.scale.set(scale)
+  scene.world.position.set(
+    (scene.app.screen.width - scene.width * scale) / 2,
+    (scene.app.screen.height - scene.height * scale) / 2,
+  )
+}
+function setMap(scene: Scene, texture: Texture | null) {
+  scene.map.removeChildren().forEach((child) => child.destroy())
+  if (texture) {
+    scene.map.addChild(new Sprite(texture))
+    scene.width = texture.width
+    scene.height = texture.height
+  } else {
+    scene.map.addChild(
+      new Graphics()
+        .rect(0, 0, DEFAULT_BOARD.width, DEFAULT_BOARD.height)
+        .fill({ color: 0x1f3a33 }),
+    )
+    scene.width = DEFAULT_BOARD.width
+    scene.height = DEFAULT_BOARD.height
+  }
+}
+export function LocalBoard({ gridSize, mapUrl, resetCount, showGrid }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<Scene | null>(null)
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) return
+    let disposed = false
+    const boardHost = host
+    const app = new Application()
+    const cleanups: (() => void)[] = []
+    async function start() {
+      await app.init({
+        antialias: true,
+        background: '#020617',
+        resizeTo: boardHost,
+      })
+      if (disposed) {
+        app.destroy({ removeView: true })
+        return
+      }
+      boardHost.appendChild(app.canvas)
+      app.canvas.setAttribute('aria-label', 'Tablero 2D local')
+      app.canvas.tabIndex = 0
+      const world = new Container()
+      const map = new Container({ isRenderGroup: true })
+      const grid = new Graphics()
+      const tokens = new Container()
+      const effects = new Container()
+      const hud = new Container()
+      const label = new Text({
+        text: 'Mapa · Cuadrícula · Fichas · Efectos',
+        style: { fill: 0xcbd5e1, fontFamily: 'system-ui', fontSize: 13 },
+      })
+      label.position.set(16, 14)
+      hud.addChild(label)
+      world.addChild(map, grid, tokens, effects)
+      app.stage.addChild(world, hud)
+      const scene: Scene = { app, world, map, grid, ...DEFAULT_BOARD }
+      sceneRef.current = scene
+      setMap(scene, null)
+      drawGrid(scene, 100, true)
+      fit(scene)
+      let pan: { id: number; x: number; y: number } | null = null
+      const point = (event: PointerEvent) => {
+        const rect = app.canvas.getBoundingClientRect()
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      }
+      const down = (event: PointerEvent) => {
+        if (pan || event.button > 0) return
+        pan = { id: event.pointerId, ...point(event) }
+        app.canvas.setPointerCapture(event.pointerId)
+        app.canvas.style.cursor = 'grabbing'
+      }
+      const move = (event: PointerEvent) => {
+        if (!pan || pan.id !== event.pointerId) return
+        const position = point(event)
+        world.position.x += position.x - pan.x
+        world.position.y += position.y - pan.y
+        pan = { ...pan, ...position }
+      }
+      const up = (event: PointerEvent) => {
+        if (!pan || pan.id !== event.pointerId) return
+        pan = null
+        app.canvas.style.cursor = 'grab'
+      }
+      const wheel = (event: WheelEvent) => {
+        event.preventDefault()
+        const position = point(event as unknown as PointerEvent)
+        const oldScale = world.scale.x
+        const next = Math.min(
+          MAX_SCALE,
+          Math.max(MIN_SCALE, oldScale * (event.deltaY < 0 ? 1.12 : 0.88)),
+        )
+        const ratio = next / oldScale
+        world.position.set(
+          position.x - (position.x - world.position.x) * ratio,
+          position.y - (position.y - world.position.y) * ratio,
+        )
+        world.scale.set(next)
+      }
+      app.canvas.style.cursor = 'grab'
+      app.canvas.addEventListener('pointerdown', down)
+      app.canvas.addEventListener('pointermove', move)
+      app.canvas.addEventListener('pointerup', up)
+      app.canvas.addEventListener('pointercancel', up)
+      app.canvas.addEventListener('wheel', wheel, { passive: false })
+      cleanups.push(
+        () => app.canvas.removeEventListener('pointerdown', down),
+        () => app.canvas.removeEventListener('pointermove', move),
+        () => app.canvas.removeEventListener('pointerup', up),
+        () => app.canvas.removeEventListener('pointercancel', up),
+        () => app.canvas.removeEventListener('wheel', wheel),
+      )
+    }
+    void start()
+    return () => {
+      disposed = true
+      cleanups.forEach((cleanup) => cleanup())
+      sceneRef.current = null
+      app.destroy({ removeView: true })
+    }
+  }, [])
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (scene) drawGrid(scene, gridSize, showGrid)
+  }, [gridSize, showGrid])
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (scene) fit(scene)
+  }, [resetCount])
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!scene) return
+    const activeScene = scene
+    let cancelled = false
+    async function load() {
+      const texture = mapUrl ? ((await Assets.load(mapUrl)) as Texture) : null
+      if (cancelled || !sceneRef.current) return
+      setMap(activeScene, texture)
+      drawGrid(activeScene, gridSize, showGrid)
+      fit(activeScene)
+    }
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [gridSize, mapUrl, showGrid])
+  return <div className="pixi-host" ref={hostRef} />
+}

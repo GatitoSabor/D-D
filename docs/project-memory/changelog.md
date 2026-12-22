@@ -6,3 +6,9 @@
 - Añadidas herramientas de lint, formato y pruebas.
 - Creada pantalla inicial local y documentación persistente.
 - Verificados build, lint, formato, prueba unitaria y prueba E2E.
+
+## Capa 2 — Completada (2026-12-22)
+
+- Integrado PixiJS v8 y tablero local con mapa, cuadrícula, fichas, efectos y HUD como capas visuales separadas.
+- Añadidos paneo, zoom por rueda, restablecimiento de vista y cuadrícula configurable.
+- Añadida carga local de PNG, JPG y WebP sin backend.
