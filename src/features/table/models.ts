@@ -8,6 +8,7 @@ export const TokenSchema = z.object({
   size: z.number().positive().max(400),
   color: z.number().int().min(0).max(0xffffff),
   marked: z.boolean().default(false),
+  ownerId: z.string().uuid().optional(),
 })
 export const SceneSchema = z.object({
   id: z.string().min(1),

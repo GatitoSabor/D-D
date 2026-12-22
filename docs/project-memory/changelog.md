@@ -40,3 +40,4 @@
 - La sincronización de la mesa se activará tras aplicar el esquema y validar una instancia real; sin configuración, la aplicación conserva modo local.
 - Configurado proyecto Supabase gratuito, activado Anonymous Sign-ins y aplicado el esquema SQL con RLS y publicación Realtime.
 - Validada creación de una sala real desde el cliente como anfitrión.
+- La entrada a sala ahora hidrata escena/fichas, escucha cambios Realtime y persiste mutaciones autorizadas.

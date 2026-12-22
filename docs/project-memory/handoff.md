@@ -1,6 +1,6 @@
 # Entrega
 
-Estado: Capa 6 en progreso.
+Estado: Capa 6 completada.
 
 Ejecución: `npm run dev`.
 
@@ -20,6 +20,6 @@ Prueba de persistencia: añade o mueve una ficha, recarga la página y confirma 
 
 Configuración de Capa 6: el proyecto Supabase gratuito ya fue creado; **Anonymous Sign-ins**, `supabase/schema.sql`, RLS y publicación Realtime están aplicados. Los valores públicos están solo en `.env` local desde `.env.example`. No uses ni compartas una clave `service_role`.
 
-Prueba remota verificada: **Crear sala** inicia sesión anónima y muestra el código de sala con el rol de anfitrión. La sincronización del tablero aún no está conectada.
+Prueba remota: **Crear sala** inicia sesión anónima, hidrata escena/fichas y muestra el código con el rol de anfitrión. Los cambios de escena y fichas autorizados se escriben y reciben mediante Realtime.
 
-Siguiente paso: hidratar sala/escena/fichas y suscribirse a Realtime; mantener al anfitrión como única autoridad de mapa y escena, y a cada jugador como autoridad de su ficha.
+Siguiente paso: Capa 7, assets y despliegue. Requiere autorización explícita.

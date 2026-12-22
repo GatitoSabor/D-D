@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { PersistedTableSchema, type Token } from './models'
+import { PersistedTableSchema, type Room, type Token } from './models'
 
 const explorer: Token = {
   id: 'explorer',
@@ -33,6 +33,7 @@ type TableState = {
   updateToken: (id: string, update: Partial<Token>) => void
   deleteSelectedToken: () => void
   resetView: () => void
+  replaceRoom: (room: Room) => void
 }
 export const useTableStore = create<TableState>()(
   persist(
@@ -102,6 +103,7 @@ export const useTableStore = create<TableState>()(
         }))
       },
       resetView: () => set((state) => ({ resetCount: state.resetCount + 1 })),
+      replaceRoom: (room) => set({ room }),
     }),
     {
       name: 'mesa-2d-v1',

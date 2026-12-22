@@ -1,7 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
 import { RoomLobby } from './features/multiplayer/RoomLobby'
-import type { RoomSession } from './features/multiplayer/rooms'
+import {
+  deleteRemoteToken,
+  loadRemoteRoom,
+  saveRemoteScene,
+  saveRemoteToken,
+  seedRemoteTokens,
+  subscribeToRoom,
+  type RoomSession,
+} from './features/multiplayer/rooms'
 import { useTableStore } from './features/table/store'
 import { rollDice, type RollResult } from './features/dice/roll'
 import './App.css'
@@ -25,6 +33,7 @@ function App() {
     (state) => state.deleteSelectedToken,
   )
   const resetView = useTableStore((state) => state.resetView)
+  const replaceRoom = useTableStore((state) => state.replaceRoom)
   const [mapUrl, setMapUrl] = useState<string | null>(null)
   const [mapName, setMapName] = useState('Mapa de ejemplo')
   const [formula, setFormula] = useState('1d20')
@@ -50,6 +59,61 @@ function App() {
     },
     [mapUrl],
   )
+  useEffect(() => {
+    if (!roomSession) return
+    let active = true
+    const sync = async () => {
+      try {
+        if (roomSession.role === 'host')
+          await seedRemoteTokens(roomSession, tokens)
+        const remoteRoom = await loadRemoteRoom(roomSession)
+        if (active) {
+          replaceRoom(remoteRoom)
+          selectToken(remoteRoom.scene.tokens[0]?.id ?? null)
+        }
+      } catch (error) {
+        console.error('No se pudo sincronizar la sala.', error)
+      }
+    }
+    void sync()
+    const unsubscribe = subscribeToRoom(roomSession, () => {
+      void sync()
+    })
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [roomSession?.id])
+  const canManage = !roomSession || roomSession.role === 'host'
+  function changeGridSize(value: number) {
+    setGridSize(value)
+    if (roomSession) void saveRemoteScene(roomSession, { gridSize: value })
+  }
+  function changeGridVisibility(value: boolean) {
+    setShowGrid(value)
+    if (roomSession) void saveRemoteScene(roomSession, { showGrid: value })
+  }
+  function changeToken(id: string, patch: Parameters<typeof updateToken>[1]) {
+    const current = tokens.find((token) => token.id === id)
+    updateToken(id, patch)
+    if (roomSession && current)
+      void saveRemoteToken(roomSession, { ...current, ...patch })
+  }
+  function addRemoteToken() {
+    if (!canManage) return
+    addToken()
+    const token = useTableStore
+      .getState()
+      .room.scene.tokens.find(
+        (item) => item.id === useTableStore.getState().selectedTokenId,
+      )
+    if (roomSession && token) void saveRemoteToken(roomSession, token)
+  }
+  function deleteRemoteSelected() {
+    if (!selectedToken || !canManage) return
+    deleteSelectedToken()
+    if (roomSession) void deleteRemoteToken(roomSession, selectedToken.id)
+  }
   function changeMap(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
@@ -109,7 +173,8 @@ function App() {
               <input
                 type="checkbox"
                 checked={showGrid}
-                onChange={(event) => setShowGrid(event.target.checked)}
+                disabled={!canManage}
+                onChange={(event) => changeGridVisibility(event.target.checked)}
               />
               Mostrar cuadrícula
             </label>
@@ -123,7 +188,8 @@ function App() {
               max="200"
               step="10"
               value={gridSize}
-              onChange={(event) => setGridSize(Number(event.target.value))}
+              disabled={!canManage}
+              onChange={(event) => changeGridSize(Number(event.target.value))}
             />
           </div>
           <div className="control-group controls-note">
@@ -135,7 +201,11 @@ function App() {
           </div>
           <div className="control-group token-controls">
             <h2>Miniaturas</h2>
-            <button type="button" onClick={addToken}>
+            <button
+              type="button"
+              disabled={!canManage}
+              onClick={addRemoteToken}
+            >
               Añadir ficha
             </button>
             {selectedToken ? (
@@ -153,8 +223,13 @@ function App() {
                   max="180"
                   step="4"
                   value={selectedToken.size}
+                  disabled={Boolean(
+                    roomSession &&
+                    !canManage &&
+                    selectedToken.ownerId !== roomSession.userId,
+                  )}
                   onChange={(event) =>
-                    updateToken(selectedToken.id, {
+                    changeToken(selectedToken.id, {
                       size: Number(event.target.value),
                     })
                   }
@@ -162,14 +237,15 @@ function App() {
                 <button
                   className="danger-button"
                   type="button"
-                  onClick={deleteSelectedToken}
+                  disabled={!canManage}
+                  onClick={deleteRemoteSelected}
                 >
                   Borrar ficha
                 </button>
                 <button
                   type="button"
                   onClick={() =>
-                    updateToken(selectedToken.id, {
+                    changeToken(selectedToken.id, {
                       marked: !selectedToken.marked,
                     })
                   }
@@ -234,7 +310,7 @@ function App() {
                 tokens={tokens}
                 selectedTokenId={selectedTokenId}
                 onSelectToken={selectToken}
-                onMoveToken={(id, x, y) => updateToken(id, { x, y })}
+                onMoveToken={(id, x, y) => changeToken(id, { x, y })}
               />
             </Suspense>
           </BoardErrorBoundary>
