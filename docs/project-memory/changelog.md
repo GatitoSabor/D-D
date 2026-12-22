@@ -38,3 +38,5 @@
 - Añadido cliente Supabase opcional, acceso de UI para crear/unirse con código y autenticación anónima al conectar.
 - Añadido esquema SQL de salas, miembros, escenas y fichas con RLS y publicación Realtime.
 - La sincronización de la mesa se activará tras aplicar el esquema y validar una instancia real; sin configuración, la aplicación conserva modo local.
+- Configurado proyecto Supabase gratuito, activado Anonymous Sign-ins y aplicado el esquema SQL con RLS y publicación Realtime.
+- Validada creación de una sala real desde el cliente como anfitrión.

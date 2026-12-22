@@ -18,6 +18,8 @@ Si Playwright no tiene un navegador descargado, se puede usar Chrome local: `$en
 
 Prueba de persistencia: añade o mueve una ficha, recarga la página y confirma que la cuadrícula y las fichas se mantienen. El mapa se debe seleccionar de nuevo por seguridad local.
 
-Configuración de Capa 6: crea un proyecto Supabase gratuito, habilita **Anonymous Sign-ins**, ejecuta `supabase/schema.sql` en SQL Editor y copia los valores públicos en un archivo local `.env` desde `.env.example`. No uses ni compartas una clave `service_role`.
+Configuración de Capa 6: el proyecto Supabase gratuito ya fue creado; **Anonymous Sign-ins**, `supabase/schema.sql`, RLS y publicación Realtime están aplicados. Los valores públicos están solo en `.env` local desde `.env.example`. No uses ni compartas una clave `service_role`.
 
-Siguiente paso: proporcionar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` mediante un `.env` local para validar salas, RLS y Realtime. La sincronización del tablero aún no está conectada.
+Prueba remota verificada: **Crear sala** inicia sesión anónima y muestra el código de sala con el rol de anfitrión. La sincronización del tablero aún no está conectada.
+
+Siguiente paso: hidratar sala/escena/fichas y suscribirse a Realtime; mantener al anfitrión como única autoridad de mapa y escena, y a cada jugador como autoridad de su ficha.
