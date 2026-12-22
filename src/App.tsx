@@ -3,12 +3,14 @@ import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
 import { RoomLobby } from './features/multiplayer/RoomLobby'
 import {
   deleteRemoteToken,
+  loadRoomMembers,
   loadRemoteRoom,
   saveRemoteScene,
   saveRemoteToken,
   seedRemoteTokens,
   subscribeToRoom,
   type RoomSession,
+  type RoomMember,
 } from './features/multiplayer/rooms'
 import { useTableStore } from './features/table/store'
 import { rollDice, type RollResult } from './features/dice/roll'
@@ -40,6 +42,8 @@ function App() {
   const [rolls, setRolls] = useState<RollResult[]>([])
   const [rollError, setRollError] = useState('')
   const [roomSession, setRoomSession] = useState<RoomSession | null>(null)
+  const [members, setMembers] = useState<RoomMember[]>([])
+  const [syncError, setSyncError] = useState('')
   const { gridSize, showGrid, tokens } = room.scene
   const selectedToken =
     tokens.find((token) => token.id === selectedTokenId) ?? null
@@ -67,12 +71,16 @@ function App() {
         if (roomSession.role === 'host')
           await seedRemoteTokens(roomSession, tokens)
         const remoteRoom = await loadRemoteRoom(roomSession)
+        const remoteMembers = await loadRoomMembers(roomSession)
         if (active) {
           replaceRoom(remoteRoom)
+          setMembers(remoteMembers)
+          setSyncError('')
           selectToken(remoteRoom.scene.tokens[0]?.id ?? null)
         }
       } catch (error) {
         console.error('No se pudo sincronizar la sala.', error)
+        if (active) setSyncError('No se pudo sincronizar la sala.')
       }
     }
     void sync()
@@ -97,7 +105,9 @@ function App() {
     const current = tokens.find((token) => token.id === id)
     updateToken(id, patch)
     if (roomSession && current)
-      void saveRemoteToken(roomSession, { ...current, ...patch })
+      void saveRemoteToken(roomSession, { ...current, ...patch }).catch(() =>
+        setSyncError('No se pudo guardar la ficha.'),
+      )
   }
   function addRemoteToken() {
     if (!canManage) return
@@ -152,6 +162,11 @@ function App() {
             showGrid={showGrid}
             onJoined={setRoomSession}
           />
+          {syncError && (
+            <p className="sync-error" role="alert">
+              {syncError}
+            </p>
+          )}
           <div className="control-group">
             <h2>Mapa</h2>
             <label className="file-button" htmlFor="map-upload">
@@ -213,6 +228,28 @@ function App() {
                 <p className="control-help">
                   Seleccionada: {selectedToken.name}
                 </p>
+                {roomSession?.role === 'host' && members.length > 0 && (
+                  <label className="range-label" htmlFor="token-owner">
+                    Controla la ficha
+                    <select
+                      id="token-owner"
+                      value={selectedToken.ownerId ?? ''}
+                      onChange={(event) =>
+                        changeToken(selectedToken.id, {
+                          ownerId: event.target.value || undefined,
+                        })
+                      }
+                    >
+                      <option value="">Sin asignar</option>
+                      {members.map((member) => (
+                        <option key={member.userId} value={member.userId}>
+                          {member.displayName} (
+                          {member.role === 'host' ? 'Anfitrión' : 'Jugador'})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label className="range-label" htmlFor="token-size">
                   Escala: {selectedToken.size}
                 </label>

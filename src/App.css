@@ -188,6 +188,24 @@
 .roll-history strong {
   color: #fbbf24;
 }
+.sync-error {
+  margin: 0 0 1rem;
+  padding: 0.6rem;
+  border: 1px solid #fb7185;
+  border-radius: 0.4rem;
+  color: #fecdd3;
+  background: #4c0519;
+  font-size: 0.85rem;
+}
+.toolbar select {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid #475569;
+  border-radius: 0.4rem;
+  color: #f8fafc;
+  background: #0f172a;
+}
 @media (max-width: 767px), (orientation: portrait) {
   .table-layout {
     grid-template-columns: 1fr;

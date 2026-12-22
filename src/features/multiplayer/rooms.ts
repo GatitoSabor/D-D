@@ -7,6 +7,11 @@ export type RoomSession = {
   role: 'host' | 'player'
   userId: string
 }
+export type RoomMember = {
+  userId: string
+  displayName: string
+  role: 'host' | 'player'
+}
 
 async function requireSignedInClient() {
   const client = getSupabaseClient()
@@ -110,6 +115,23 @@ export async function loadRemoteRoom(session: RoomSession): Promise<Room> {
       tokens: tokenResult.data.map(toToken),
     },
   }
+}
+
+export async function loadRoomMembers(
+  session: RoomSession,
+): Promise<RoomMember[]> {
+  const client = getSupabaseClient()
+  if (!client) return []
+  const { data, error } = await client
+    .from('table_members')
+    .select('user_id,display_name,role')
+    .eq('room_id', session.id)
+  if (error) throw error
+  return data.map((member) => ({
+    userId: member.user_id,
+    displayName: member.display_name,
+    role: member.role as RoomMember['role'],
+  }))
 }
 
 export async function seedRemoteTokens(session: RoomSession, tokens: Token[]) {
