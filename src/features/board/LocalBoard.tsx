@@ -1,6 +1,5 @@
 import {
   Application,
-  Assets,
   Container,
   Circle,
   Graphics,
@@ -123,6 +122,12 @@ function setMap(scene: Scene, texture: Texture | null) {
     scene.height = DEFAULT_BOARD.height
   }
 }
+async function loadLocalTexture(url: string): Promise<Texture> {
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  return Texture.from(image)
+}
 export function LocalBoard({
   gridSize,
   mapUrl,
@@ -185,7 +190,7 @@ export function LocalBoard({
       fit(scene)
       drawTokens(scene, tokens, selectedTokenId, onSelectToken, onMoveToken)
       if (mapUrl) {
-        const texture = (await Assets.load(mapUrl)) as Texture
+        const texture = await loadLocalTexture(mapUrl)
         if (!disposed) {
           setMap(scene, texture)
           drawGrid(scene, gridSize, showGrid)
@@ -274,7 +279,7 @@ export function LocalBoard({
     const activeScene = scene
     let cancelled = false
     async function load() {
-      const texture = mapUrl ? ((await Assets.load(mapUrl)) as Texture) : null
+      const texture = mapUrl ? await loadLocalTexture(mapUrl) : null
       if (cancelled || !sceneRef.current) return
       setMap(activeScene, texture)
       drawGrid(activeScene, gridSize, showGrid)
