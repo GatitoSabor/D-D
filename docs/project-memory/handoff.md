@@ -1,6 +1,6 @@
 # Entrega
 
-Estado: Capa 3 completada.
+Estado: Capa 4 completada.
 
 Ejecución: `npm run dev`.
 
@@ -14,4 +14,6 @@ El ciclo de vida del renderer es compatible con React Strict Mode.
 
 Si Playwright no tiene un navegador descargado, se puede usar Chrome local: `$env:E2E_CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'; npm run test:e2e`.
 
-Siguiente paso: Capa 4, estado y guardado local versionado. Requiere aprobación explícita.
+Prueba de persistencia: añade o mueve una ficha, recarga la página y confirma que la cuadrícula y las fichas se mantienen. El mapa se debe seleccionar de nuevo por seguridad local.
+
+Siguiente paso: Capa 5, dados y herramientas. Requiere aprobación explícita.

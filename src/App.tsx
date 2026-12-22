@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
+import { useTableStore } from './features/table/store'
 import './App.css'
 
 const LocalBoard = lazy(() =>
@@ -7,33 +8,23 @@ const LocalBoard = lazy(() =>
     default: Board,
   })),
 )
-export type LocalToken = {
-  id: string
-  name: string
-  x: number
-  y: number
-  size: number
-  color: number
-}
-const exampleToken: LocalToken = {
-  id: 'explorer',
-  name: 'Explorador',
-  x: 1200,
-  y: 800,
-  size: 72,
-  color: 0xf59e0b,
-}
 
 function App() {
-  const [gridSize, setGridSize] = useState(100)
-  const [showGrid, setShowGrid] = useState(true)
+  const room = useTableStore((state) => state.room)
+  const selectedTokenId = useTableStore((state) => state.selectedTokenId)
+  const resetCount = useTableStore((state) => state.resetCount)
+  const setGridSize = useTableStore((state) => state.setGridSize)
+  const setShowGrid = useTableStore((state) => state.setShowGrid)
+  const selectToken = useTableStore((state) => state.selectToken)
+  const addToken = useTableStore((state) => state.addToken)
+  const updateToken = useTableStore((state) => state.updateToken)
+  const deleteSelectedToken = useTableStore(
+    (state) => state.deleteSelectedToken,
+  )
+  const resetView = useTableStore((state) => state.resetView)
   const [mapUrl, setMapUrl] = useState<string | null>(null)
   const [mapName, setMapName] = useState('Mapa de ejemplo')
-  const [resetCount, setResetCount] = useState(0)
-  const [tokens, setTokens] = useState<LocalToken[]>([exampleToken])
-  const [selectedTokenId, setSelectedTokenId] = useState<string | null>(
-    exampleToken.id,
-  )
+  const { gridSize, showGrid, tokens } = room.scene
   const selectedToken =
     tokens.find((token) => token.id === selectedTokenId) ?? null
   useEffect(
@@ -47,32 +38,7 @@ function App() {
     if (!file) return
     setMapUrl(URL.createObjectURL(file))
     setMapName(file.name)
-    setResetCount((count) => count + 1)
-  }
-  function addToken() {
-    const id = crypto.randomUUID()
-    setTokens((items) => [
-      ...items,
-      {
-        id,
-        name: `Ficha ${items.length + 1}`,
-        x: 1200 + items.length * 90,
-        y: 800,
-        size: 72,
-        color: 0x38bdf8,
-      },
-    ])
-    setSelectedTokenId(id)
-  }
-  function updateToken(id: string, update: Partial<LocalToken>) {
-    setTokens((items) =>
-      items.map((token) => (token.id === id ? { ...token, ...update } : token)),
-    )
-  }
-  function deleteSelectedToken() {
-    if (!selectedTokenId) return
-    setTokens((items) => items.filter((token) => token.id !== selectedTokenId))
-    setSelectedTokenId(null)
+    resetView()
   }
   return (
     <main className="tabletop-app">
@@ -129,10 +95,7 @@ function App() {
           <div className="control-group controls-note">
             <h2>Navegación</h2>
             <p>Arrastra para desplazar. Usa la rueda para acercar.</p>
-            <button
-              type="button"
-              onClick={() => setResetCount((count) => count + 1)}
-            >
+            <button type="button" onClick={resetView}>
               Restablecer vista
             </button>
           </div>
@@ -191,7 +154,7 @@ function App() {
                 showGrid={showGrid}
                 tokens={tokens}
                 selectedTokenId={selectedTokenId}
-                onSelectToken={setSelectedTokenId}
+                onSelectToken={selectToken}
                 onMoveToken={(id, x, y) => updateToken(id, { x, y })}
               />
             </Suspense>

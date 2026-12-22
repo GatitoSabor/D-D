@@ -8,7 +8,7 @@ import {
   Texture,
 } from 'pixi.js'
 import { useEffect, useRef } from 'react'
-import type { LocalToken } from '../../App'
+import type { Token } from '../table/models'
 
 const DEFAULT_BOARD = { width: 2400, height: 1600 }
 const MIN_SCALE = 0.2
@@ -18,7 +18,7 @@ type Props = {
   mapUrl: string | null
   resetCount: number
   showGrid: boolean
-  tokens: LocalToken[]
+  tokens: Token[]
   selectedTokenId: string | null
   onSelectToken: (id: string) => void
   onMoveToken: (id: string, x: number, y: number) => void
@@ -34,7 +34,7 @@ type Scene = {
 }
 function drawTokens(
   scene: Scene,
-  tokens: LocalToken[],
+  tokens: Token[],
   selectedId: string | null,
   onSelect: (id: string) => void,
   onMove: (id: string, x: number, y: number) => void,
@@ -287,7 +287,13 @@ export function LocalBoard({
       if (cancelled || !sceneRef.current) return
       setMap(activeScene, texture)
       drawGrid(activeScene, gridSize, showGrid)
-      drawTokens(activeScene, tokens, selectedTokenId, onSelectToken, onMoveToken)
+      drawTokens(
+        activeScene,
+        tokens,
+        selectedTokenId,
+        onSelectToken,
+        onMoveToken,
+      )
       fit(activeScene)
     }
     void load()

@@ -20,3 +20,8 @@
 - Implementado arrastre de fichas en el espacio lógico del tablero.
 - Corregido el desmontaje durante inicialización que impedía abrir el tablero en React Strict Mode.
 - Corregida la carga del mapa local tras inicializar la escena PixiJS.
+
+## Capa 4 — Completada (2026-12-22)
+
+- Añadidos modelos Zod para sala, escena, ficha y tirada.
+- Migrado el estado local a Zustand y persistido el sobre validado `v1`.
