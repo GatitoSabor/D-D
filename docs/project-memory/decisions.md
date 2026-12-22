@@ -29,3 +29,9 @@
 - Decisión: cargar PNG, JPG y WebP mediante URL de objeto del navegador.
 - Alternativa: subir el archivo a un servicio remoto en esta capa.
 - Motivo: evita cuentas, costos y exposición de archivos antes de la Capa 7.
+
+## 2026-12-22 — Aislamiento del renderizador
+
+- Decisión: cargar PixiJS de forma diferida y usar un límite de error alrededor del tablero.
+- Alternativa: importar PixiJS junto con toda la aplicación.
+- Motivo: un fallo de canvas no puede ocultar el menú ni los controles de la mesa.

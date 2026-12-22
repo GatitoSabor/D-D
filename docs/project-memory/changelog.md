@@ -12,3 +12,4 @@
 - Integrado PixiJS v8 y tablero local con mapa, cuadrícula, fichas, efectos y HUD como capas visuales separadas.
 - Añadidos paneo, zoom por rueda, restablecimiento de vista y cuadrícula configurable.
 - Añadida carga local de PNG, JPG y WebP sin backend.
+- Aislado el renderizador para que los controles sigan visibles ante un fallo de PixiJS.

@@ -144,6 +144,14 @@
   outline: 3px solid #a5b4fc;
   outline-offset: -3px;
 }
+.board-message {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 2rem;
+  color: #cbd5e1;
+  text-align: center;
+}
 @media (max-width: 767px), (orientation: portrait) {
   .table-layout {
     grid-template-columns: 1fr;

@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react'
-import { LocalBoard } from './features/board/LocalBoard'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
 import './App.css'
+
+const LocalBoard = lazy(() =>
+  import('./features/board/LocalBoard').then(({ LocalBoard: Board }) => ({
+    default: Board,
+  })),
+)
 
 function App() {
   const [gridSize, setGridSize] = useState(100)
@@ -85,12 +91,20 @@ function App() {
           </div>
         </aside>
         <section className="board-panel" aria-label="Tablero">
-          <LocalBoard
-            gridSize={gridSize}
-            mapUrl={mapUrl}
-            resetCount={resetCount}
-            showGrid={showGrid}
-          />
+          <BoardErrorBoundary>
+            <Suspense
+              fallback={
+                <div className="board-message">Cargando tablero local…</div>
+              }
+            >
+              <LocalBoard
+                gridSize={gridSize}
+                mapUrl={mapUrl}
+                resetCount={resetCount}
+                showGrid={showGrid}
+              />
+            </Suspense>
+          </BoardErrorBoundary>
         </section>
       </section>
     </main>
