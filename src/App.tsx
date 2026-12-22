@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
+import { RoomLobby } from './features/multiplayer/RoomLobby'
+import type { RoomSession } from './features/multiplayer/rooms'
 import { useTableStore } from './features/table/store'
 import { rollDice, type RollResult } from './features/dice/roll'
 import './App.css'
@@ -28,6 +30,7 @@ function App() {
   const [formula, setFormula] = useState('1d20')
   const [rolls, setRolls] = useState<RollResult[]>([])
   const [rollError, setRollError] = useState('')
+  const [roomSession, setRoomSession] = useState<RoomSession | null>(null)
   const { gridSize, showGrid, tokens } = room.scene
   const selectedToken =
     tokens.find((token) => token.id === selectedTokenId) ?? null
@@ -67,16 +70,24 @@ function App() {
     <main className="tabletop-app">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Capa 2 · tablero local</p>
+          <p className="eyebrow">Capa 6 · mesa 2D</p>
           <h1>Mesa 2D</h1>
         </div>
         <div className="connection-status" role="status">
           <span aria-hidden="true" />
-          Modo local
+          {roomSession
+            ? `Sala ${roomSession.code} · ${roomSession.role === 'host' ? 'Anfitrión' : 'Jugador'}`
+            : 'Modo local'}
         </div>
       </header>
       <section className="table-layout" aria-label="Mesa virtual local">
         <aside className="toolbar" aria-label="Controles del tablero">
+          <RoomLobby
+            gridSize={gridSize}
+            roomName={room.name}
+            showGrid={showGrid}
+            onJoined={setRoomSession}
+          />
           <div className="control-group">
             <h2>Mapa</h2>
             <label className="file-button" htmlFor="map-upload">

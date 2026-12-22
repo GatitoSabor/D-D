@@ -32,3 +32,9 @@
 - Añadido historial local de las 8 tiradas más recientes.
 - Añadida distancia euclídea en unidades lógicas desde la ficha seleccionada a otra ficha.
 - Añadidos marcadores visuales rojos activables por ficha; `marked` es compatible con datos locales existentes.
+
+## Capa 6 — En progreso (2026-12-22)
+
+- Añadido cliente Supabase opcional, acceso de UI para crear/unirse con código y autenticación anónima al conectar.
+- Añadido esquema SQL de salas, miembros, escenas y fichas con RLS y publicación Realtime.
+- La sincronización de la mesa se activará tras aplicar el esquema y validar una instancia real; sin configuración, la aplicación conserva modo local.

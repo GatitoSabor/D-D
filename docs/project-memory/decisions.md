@@ -53,3 +53,9 @@
 - Decisión: analizar fórmulas `NdM` con modificador opcional mediante una expresión regular y límites de cantidad/caras, sin `eval`.
 - Alternativa: evaluar expresiones JavaScript en el navegador.
 - Motivo: permite d20, d6 y fórmulas básicas sin ejecutar contenido introducido por el usuario.
+
+## 2026-12-22 — Identidad temporal para salas
+
+- Decisión: [ASSUMPTION] usar Supabase Anonymous Sign-ins para la primera conexión multijugador.
+- Alternativa: correo/contraseña, OAuth o cuentas administradas.
+- Motivo: cada jugador obtiene un `auth.uid()` para RLS sin recopilar datos personales ni requerir un proveedor adicional.

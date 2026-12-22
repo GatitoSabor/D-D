@@ -1,6 +1,6 @@
 # Entrega
 
-Estado: Capa 5 completada.
+Estado: Capa 6 en progreso.
 
 Ejecución: `npm run dev`.
 
@@ -18,4 +18,6 @@ Si Playwright no tiene un navegador descargado, se puede usar Chrome local: `$en
 
 Prueba de persistencia: añade o mueve una ficha, recarga la página y confirma que la cuadrícula y las fichas se mantienen. El mapa se debe seleccionar de nuevo por seguridad local.
 
-Siguiente paso: Capa 6, multijugador. Requiere autorización explícita para integrar Supabase.
+Configuración de Capa 6: crea un proyecto Supabase gratuito, habilita **Anonymous Sign-ins**, ejecuta `supabase/schema.sql` en SQL Editor y copia los valores públicos en un archivo local `.env` desde `.env.example`. No uses ni compartas una clave `service_role`.
+
+Siguiente paso: proporcionar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` mediante un `.env` local para validar salas, RLS y Realtime. La sincronización del tablero aún no está conectada.
