@@ -55,7 +55,10 @@ function drawTokens(
           .circle(0, 0, token.size / 2 + 8)
           .stroke({ color: 0x818cf8, width: 5 }),
       )
-    item.position.set(token.x, token.y)
+    const radius = token.size / 2
+    const x = Math.min(Math.max(radius, token.x), scene.width - radius)
+    const y = Math.min(Math.max(radius, token.y), scene.height - radius)
+    item.position.set(x, y)
     item.eventMode = 'static'
     item.cursor = 'grab'
     item.hitArea = new Circle(0, 0, token.size / 2 + 10)
@@ -194,6 +197,7 @@ export function LocalBoard({
         if (!disposed) {
           setMap(scene, texture)
           drawGrid(scene, gridSize, showGrid)
+          drawTokens(scene, tokens, selectedTokenId, onSelectToken, onMoveToken)
           fit(scene)
         }
       }
@@ -283,6 +287,7 @@ export function LocalBoard({
       if (cancelled || !sceneRef.current) return
       setMap(activeScene, texture)
       drawGrid(activeScene, gridSize, showGrid)
+      drawTokens(activeScene, tokens, selectedTokenId, onSelectToken, onMoveToken)
       fit(activeScene)
     }
     void load()
