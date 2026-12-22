@@ -13,3 +13,8 @@
 - Añadidos paneo, zoom por rueda, restablecimiento de vista y cuadrícula configurable.
 - Añadida carga local de PNG, JPG y WebP sin backend.
 - Aislado el renderizador para que los controles sigan visibles ante un fallo de PixiJS.
+
+## Capa 3 — Completada (2026-12-22)
+
+- Añadida ficha de ejemplo y controles para crear, seleccionar, escalar y borrar fichas.
+- Implementado arrastre de fichas en el espacio lógico del tablero.

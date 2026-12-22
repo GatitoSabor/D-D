@@ -7,6 +7,22 @@ const LocalBoard = lazy(() =>
     default: Board,
   })),
 )
+export type LocalToken = {
+  id: string
+  name: string
+  x: number
+  y: number
+  size: number
+  color: number
+}
+const exampleToken: LocalToken = {
+  id: 'explorer',
+  name: 'Explorador',
+  x: 1200,
+  y: 800,
+  size: 72,
+  color: 0xf59e0b,
+}
 
 function App() {
   const [gridSize, setGridSize] = useState(100)
@@ -14,6 +30,12 @@ function App() {
   const [mapUrl, setMapUrl] = useState<string | null>(null)
   const [mapName, setMapName] = useState('Mapa de ejemplo')
   const [resetCount, setResetCount] = useState(0)
+  const [tokens, setTokens] = useState<LocalToken[]>([exampleToken])
+  const [selectedTokenId, setSelectedTokenId] = useState<string | null>(
+    exampleToken.id,
+  )
+  const selectedToken =
+    tokens.find((token) => token.id === selectedTokenId) ?? null
   useEffect(
     () => () => {
       if (mapUrl) URL.revokeObjectURL(mapUrl)
@@ -26,6 +48,31 @@ function App() {
     setMapUrl(URL.createObjectURL(file))
     setMapName(file.name)
     setResetCount((count) => count + 1)
+  }
+  function addToken() {
+    const id = crypto.randomUUID()
+    setTokens((items) => [
+      ...items,
+      {
+        id,
+        name: `Ficha ${items.length + 1}`,
+        x: 1200 + items.length * 90,
+        y: 800,
+        size: 72,
+        color: 0x38bdf8,
+      },
+    ])
+    setSelectedTokenId(id)
+  }
+  function updateToken(id: string, update: Partial<LocalToken>) {
+    setTokens((items) =>
+      items.map((token) => (token.id === id ? { ...token, ...update } : token)),
+    )
+  }
+  function deleteSelectedToken() {
+    if (!selectedTokenId) return
+    setTokens((items) => items.filter((token) => token.id !== selectedTokenId))
+    setSelectedTokenId(null)
   }
   return (
     <main className="tabletop-app">
@@ -89,6 +136,46 @@ function App() {
               Restablecer vista
             </button>
           </div>
+          <div className="control-group token-controls">
+            <h2>Miniaturas</h2>
+            <button type="button" onClick={addToken}>
+              Añadir ficha
+            </button>
+            {selectedToken ? (
+              <>
+                <p className="control-help">
+                  Seleccionada: {selectedToken.name}
+                </p>
+                <label className="range-label" htmlFor="token-size">
+                  Escala: {selectedToken.size}
+                </label>
+                <input
+                  id="token-size"
+                  type="range"
+                  min="36"
+                  max="180"
+                  step="4"
+                  value={selectedToken.size}
+                  onChange={(event) =>
+                    updateToken(selectedToken.id, {
+                      size: Number(event.target.value),
+                    })
+                  }
+                />
+                <button
+                  className="danger-button"
+                  type="button"
+                  onClick={deleteSelectedToken}
+                >
+                  Borrar ficha
+                </button>
+              </>
+            ) : (
+              <p className="control-help">
+                Selecciona una ficha en el tablero.
+              </p>
+            )}
+          </div>
         </aside>
         <section className="board-panel" aria-label="Tablero">
           <BoardErrorBoundary>
@@ -102,6 +189,10 @@ function App() {
                 mapUrl={mapUrl}
                 resetCount={resetCount}
                 showGrid={showGrid}
+                tokens={tokens}
+                selectedTokenId={selectedTokenId}
+                onSelectToken={setSelectedTokenId}
+                onMoveToken={(id, x, y) => updateToken(id, { x, y })}
               />
             </Suspense>
           </BoardErrorBoundary>

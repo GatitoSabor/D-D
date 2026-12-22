@@ -35,3 +35,9 @@
 - Decisión: cargar PixiJS de forma diferida y usar un límite de error alrededor del tablero.
 - Alternativa: importar PixiJS junto con toda la aplicación.
 - Motivo: un fallo de canvas no puede ocultar el menú ni los controles de la mesa.
+
+## 2026-12-22 — Fichas en coordenadas lógicas
+
+- Decisión: guardar `x`, `y` y `size` de fichas en el espacio del tablero; PixiJS aplica zoom y paneo al contenedor padre.
+- Alternativa: guardar coordenadas de píxeles de pantalla.
+- Motivo: las posiciones no cambian al navegar la cámara y podrán persistirse o sincronizarse después.

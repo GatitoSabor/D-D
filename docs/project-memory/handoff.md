@@ -1,15 +1,15 @@
 # Entrega
 
-Estado: Capa 2 completada.
+Estado: Capa 3 completada.
 
 Ejecución: `npm run dev`.
 
 Verificación: `npm run build`, `npm run lint`, `npm run format:check`, `npm run test` y `npm run test:e2e`.
 
-Prueba manual: inicia `npm run dev`, usa **Cargar mapa** con PNG/JPG/WebP, arrastra el tablero, aplica zoom con la rueda y cambia el tamaño o visibilidad de la cuadrícula.
+Prueba manual: inicia `npm run dev`, usa **Añadir ficha**, selecciónala, arrástrala con clic izquierdo, ajusta su escala y usa **Borrar ficha**. Para panear el tablero, arrastra con botón derecho; la rueda hace zoom.
 
 Si PixiJS no puede iniciar en un navegador, la interfaz mostrará un aviso dentro del tablero sin ocultar el menú.
 
 Si Playwright no tiene un navegador descargado, se puede usar Chrome local: `$env:E2E_CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'; npm run test:e2e`.
 
-Siguiente paso: Capa 3, miniaturas locales. Requiere aprobación explícita.
+Siguiente paso: Capa 4, estado y guardado local versionado. Requiere aprobación explícita.

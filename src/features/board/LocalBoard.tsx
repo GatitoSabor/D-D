@@ -2,12 +2,14 @@ import {
   Application,
   Assets,
   Container,
+  Circle,
   Graphics,
   Sprite,
   Text,
   Texture,
 } from 'pixi.js'
 import { useEffect, useRef } from 'react'
+import type { LocalToken } from '../../App'
 
 const DEFAULT_BOARD = { width: 2400, height: 1600 }
 const MIN_SCALE = 0.2
@@ -17,14 +19,69 @@ type Props = {
   mapUrl: string | null
   resetCount: number
   showGrid: boolean
+  tokens: LocalToken[]
+  selectedTokenId: string | null
+  onSelectToken: (id: string) => void
+  onMoveToken: (id: string, x: number, y: number) => void
 }
 type Scene = {
   app: Application
   world: Container
   map: Container
   grid: Graphics
+  tokens: Container
   width: number
   height: number
+}
+function drawTokens(
+  scene: Scene,
+  tokens: LocalToken[],
+  selectedId: string | null,
+  onSelect: (id: string) => void,
+  onMove: (id: string, x: number, y: number) => void,
+) {
+  scene.tokens
+    .removeChildren()
+    .forEach((child) => child.destroy({ children: true }))
+  for (const token of tokens) {
+    const item = new Container()
+    const disc = new Graphics()
+      .circle(0, 0, token.size / 2)
+      .fill({ color: token.color })
+      .stroke({ color: 0xf8fafc, width: 3 })
+    item.addChild(disc)
+    if (token.id === selectedId)
+      item.addChild(
+        new Graphics()
+          .circle(0, 0, token.size / 2 + 8)
+          .stroke({ color: 0x818cf8, width: 5 }),
+      )
+    item.position.set(token.x, token.y)
+    item.eventMode = 'static'
+    item.cursor = 'grab'
+    item.hitArea = new Circle(0, 0, token.size / 2 + 10)
+    let drag: { id: number; dx: number; dy: number } | null = null
+    item.on('pointerdown', (event) => {
+      if (event.button !== 0 || drag) return
+      const point = event.getLocalPosition(scene.tokens)
+      drag = { id: event.pointerId, dx: point.x - item.x, dy: point.y - item.y }
+      item.cursor = 'grabbing'
+      onSelect(token.id)
+    })
+    item.on('globalpointermove', (event) => {
+      if (!drag || drag.id !== event.pointerId) return
+      const point = event.getLocalPosition(scene.tokens)
+      item.position.set(point.x - drag.dx, point.y - drag.dy)
+    })
+    const release = (event: { pointerId: number }) => {
+      if (!drag || drag.id !== event.pointerId) return
+      drag = null
+      item.cursor = 'grab'
+      onMove(token.id, item.x, item.y)
+    }
+    item.on('pointerup', release).on('pointerupoutside', release)
+    scene.tokens.addChild(item)
+  }
 }
 function drawGrid(scene: Scene, gridSize: number, show: boolean) {
   scene.grid.clear()
@@ -66,7 +123,16 @@ function setMap(scene: Scene, texture: Texture | null) {
     scene.height = DEFAULT_BOARD.height
   }
 }
-export function LocalBoard({ gridSize, mapUrl, resetCount, showGrid }: Props) {
+export function LocalBoard({
+  gridSize,
+  mapUrl,
+  resetCount,
+  showGrid,
+  tokens,
+  selectedTokenId,
+  onSelectToken,
+  onMoveToken,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<Scene | null>(null)
   useEffect(() => {
@@ -92,7 +158,7 @@ export function LocalBoard({ gridSize, mapUrl, resetCount, showGrid }: Props) {
       const world = new Container()
       const map = new Container({ isRenderGroup: true })
       const grid = new Graphics()
-      const tokens = new Container()
+      const tokensLayer = new Container()
       const effects = new Container()
       const hud = new Container()
       const label = new Text({
@@ -101,20 +167,28 @@ export function LocalBoard({ gridSize, mapUrl, resetCount, showGrid }: Props) {
       })
       label.position.set(16, 14)
       hud.addChild(label)
-      world.addChild(map, grid, tokens, effects)
+      world.addChild(map, grid, tokensLayer, effects)
       app.stage.addChild(world, hud)
-      const scene: Scene = { app, world, map, grid, ...DEFAULT_BOARD }
+      const scene: Scene = {
+        app,
+        world,
+        map,
+        grid,
+        tokens: tokensLayer,
+        ...DEFAULT_BOARD,
+      }
       sceneRef.current = scene
       setMap(scene, null)
       drawGrid(scene, 100, true)
       fit(scene)
+      drawTokens(scene, tokens, selectedTokenId, onSelectToken, onMoveToken)
       let pan: { id: number; x: number; y: number } | null = null
       const point = (event: PointerEvent) => {
         const rect = app.canvas.getBoundingClientRect()
         return { x: event.clientX - rect.left, y: event.clientY - rect.top }
       }
       const down = (event: PointerEvent) => {
-        if (pan || event.button > 0) return
+        if (pan || event.button !== 2) return
         pan = { id: event.pointerId, ...point(event) }
         app.canvas.setPointerCapture(event.pointerId)
         app.canvas.style.cursor = 'grabbing'
@@ -152,6 +226,9 @@ export function LocalBoard({ gridSize, mapUrl, resetCount, showGrid }: Props) {
       app.canvas.addEventListener('pointerup', up)
       app.canvas.addEventListener('pointercancel', up)
       app.canvas.addEventListener('wheel', wheel, { passive: false })
+      app.canvas.addEventListener('contextmenu', (event) =>
+        event.preventDefault(),
+      )
       cleanups.push(
         () => app.canvas.removeEventListener('pointerdown', down),
         () => app.canvas.removeEventListener('pointermove', move),
@@ -168,6 +245,11 @@ export function LocalBoard({ gridSize, mapUrl, resetCount, showGrid }: Props) {
       app.destroy({ removeView: true })
     }
   }, [])
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (scene)
+      drawTokens(scene, tokens, selectedTokenId, onSelectToken, onMoveToken)
+  }, [tokens, selectedTokenId, onSelectToken, onMoveToken])
   useEffect(() => {
     const scene = sceneRef.current
     if (scene) drawGrid(scene, gridSize, showGrid)
