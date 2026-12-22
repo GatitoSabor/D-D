@@ -184,6 +184,14 @@ export function LocalBoard({
       drawGrid(scene, 100, true)
       fit(scene)
       drawTokens(scene, tokens, selectedTokenId, onSelectToken, onMoveToken)
+      if (mapUrl) {
+        const texture = (await Assets.load(mapUrl)) as Texture
+        if (!disposed) {
+          setMap(scene, texture)
+          drawGrid(scene, gridSize, showGrid)
+          fit(scene)
+        }
+      }
       let pan: { id: number; x: number; y: number } | null = null
       const point = (event: PointerEvent) => {
         const rect = app.canvas.getBoundingClientRect()
