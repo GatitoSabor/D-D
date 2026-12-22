@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
 import { useTableStore } from './features/table/store'
+import { rollDice, type RollResult } from './features/dice/roll'
 import './App.css'
 
 const LocalBoard = lazy(() =>
@@ -24,9 +25,22 @@ function App() {
   const resetView = useTableStore((state) => state.resetView)
   const [mapUrl, setMapUrl] = useState<string | null>(null)
   const [mapName, setMapName] = useState('Mapa de ejemplo')
+  const [formula, setFormula] = useState('1d20')
+  const [rolls, setRolls] = useState<RollResult[]>([])
+  const [rollError, setRollError] = useState('')
   const { gridSize, showGrid, tokens } = room.scene
   const selectedToken =
     tokens.find((token) => token.id === selectedTokenId) ?? null
+  const otherToken = tokens.find((token) => token.id !== selectedTokenId)
+  const distance =
+    selectedToken && otherToken
+      ? Math.round(
+          Math.hypot(
+            selectedToken.x - otherToken.x,
+            selectedToken.y - otherToken.y,
+          ),
+        )
+      : null
   useEffect(
     () => () => {
       if (mapUrl) URL.revokeObjectURL(mapUrl)
@@ -39,6 +53,15 @@ function App() {
     setMapUrl(URL.createObjectURL(file))
     setMapName(file.name)
     resetView()
+  }
+  function roll(formulaToRoll = formula) {
+    try {
+      const result = rollDice(formulaToRoll)
+      setRolls((items) => [result, ...items].slice(0, 8))
+      setRollError('')
+    } catch (error) {
+      setRollError(error instanceof Error ? error.message : 'Tirada inválida.')
+    }
   }
   return (
     <main className="tabletop-app">
@@ -132,12 +155,57 @@ function App() {
                 >
                   Borrar ficha
                 </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateToken(selectedToken.id, {
+                      marked: !selectedToken.marked,
+                    })
+                  }
+                >
+                  {selectedToken.marked ? 'Quitar marcador' : 'Marcar ficha'}
+                </button>
+                {distance !== null && (
+                  <p className="control-help">
+                    Distancia a {otherToken?.name}: {distance} u.
+                  </p>
+                )}
               </>
             ) : (
               <p className="control-help">
                 Selecciona una ficha en el tablero.
               </p>
             )}
+          </div>
+          <div className="control-group">
+            <h2>Dados</h2>
+            <div className="dice-buttons">
+              <button type="button" onClick={() => roll('1d20')}>
+                d20
+              </button>
+              <button type="button" onClick={() => roll('1d6')}>
+                d6
+              </button>
+            </div>
+            <label className="range-label" htmlFor="dice-formula">
+              Fórmula
+            </label>
+            <input
+              id="dice-formula"
+              value={formula}
+              onChange={(event) => setFormula(event.target.value)}
+            />
+            <button type="button" onClick={() => roll()}>
+              Tirar
+            </button>
+            {rollError && <p className="control-help">{rollError}</p>}
+            <ol className="roll-history">
+              {rolls.map((item, index) => (
+                <li key={`${item.formula}-${index}`}>
+                  <strong>{item.total}</strong> · {item.formula}
+                </li>
+              ))}
+            </ol>
           </div>
         </aside>
         <section className="board-panel" aria-label="Tablero">

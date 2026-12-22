@@ -25,3 +25,10 @@
 
 - Añadidos modelos Zod para sala, escena, ficha y tirada.
 - Migrado el estado local a Zustand y persistido el sobre validado `v1`.
+
+## Capa 5 — Completada (2026-12-22)
+
+- Añadidos accesos rápidos d20/d6 y fórmulas `NdM` con modificador, validadas sin `eval`.
+- Añadido historial local de las 8 tiradas más recientes.
+- Añadida distancia euclídea en unidades lógicas desde la ficha seleccionada a otra ficha.
+- Añadidos marcadores visuales rojos activables por ficha; `marked` es compatible con datos locales existentes.

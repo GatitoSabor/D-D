@@ -55,6 +55,12 @@ function drawTokens(
           .circle(0, 0, token.size / 2 + 8)
           .stroke({ color: 0x818cf8, width: 5 }),
       )
+    if (token.marked)
+      item.addChild(
+        new Graphics()
+          .circle(0, 0, token.size / 2 + 14)
+          .stroke({ color: 0xef4444, width: 5 }),
+      )
     const radius = token.size / 2
     const x = Math.min(Math.max(radius, token.x), scene.width - radius)
     const y = Math.min(Math.max(radius, token.y), scene.height - radius)

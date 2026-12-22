@@ -163,6 +163,31 @@
   border-color: #be123c !important;
   background: #9f1239 !important;
 }
+.dice-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+.dice-buttons button {
+  min-width: 3.5rem;
+}
+.toolbar input:not([type='file']):not([type='range']) {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid #475569;
+  border-radius: 0.4rem;
+  color: #f8fafc;
+  background: #0f172a;
+}
+.roll-history {
+  padding-left: 1.25rem;
+  margin: 0.75rem 0 0;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+.roll-history strong {
+  color: #fbbf24;
+}
 @media (max-width: 767px), (orientation: portrait) {
   .table-layout {
     grid-template-columns: 1fr;

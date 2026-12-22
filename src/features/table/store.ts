@@ -9,6 +9,7 @@ const explorer: Token = {
   y: 800,
   size: 72,
   color: 0xf59e0b,
+  marked: false,
 }
 const initialRoom = {
   id: 'local-room',
@@ -64,6 +65,7 @@ export const useTableStore = create<TableState>()(
                   y: 400,
                   size: 72,
                   color: 0x38bdf8,
+                  marked: false,
                 },
               ],
             },

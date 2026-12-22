@@ -47,3 +47,9 @@
 - Decisión: guardar `x`, `y` y `size` de fichas en el espacio del tablero; PixiJS aplica zoom y paneo al contenedor padre.
 - Alternativa: guardar coordenadas de píxeles de pantalla.
 - Motivo: las posiciones no cambian al navegar la cámara y podrán persistirse o sincronizarse después.
+
+## 2026-12-22 — Tiradas locales validadas
+
+- Decisión: analizar fórmulas `NdM` con modificador opcional mediante una expresión regular y límites de cantidad/caras, sin `eval`.
+- Alternativa: evaluar expresiones JavaScript en el navegador.
+- Motivo: permite d20, d6 y fórmulas básicas sin ejecutar contenido introducido por el usuario.
