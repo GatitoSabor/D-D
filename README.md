@@ -1,3 +1,13 @@
+# Mesa 2D
+
+## Assets y despliegue
+
+Los mapas aceptan PNG, JPG y WebP de hasta 10 MB y 4096 px por lado; no se suben ni persisten. Para Cloudflare Pages, conecta este repositorio y configura `npm run build` como comando de compilación y `dist` como directorio de salida. `wrangler.jsonc` declara el mismo resultado para despliegues con Wrangler.
+
+Las variables públicas de Supabase se configuran solo en `.env`; consulta `.env.example`. Nunca publiques una clave `service_role`.
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

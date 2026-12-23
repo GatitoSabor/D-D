@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BoardErrorBoundary } from './features/board/BoardErrorBoundary'
+import { validateMapImage } from './features/assets/imageValidation'
 import { RoomLobby } from './features/multiplayer/RoomLobby'
 import {
   deleteRemoteToken,
@@ -38,6 +39,7 @@ function App() {
   const replaceRoom = useTableStore((state) => state.replaceRoom)
   const [mapUrl, setMapUrl] = useState<string | null>(null)
   const [mapName, setMapName] = useState('Mapa de ejemplo')
+  const [mapError, setMapError] = useState('')
   const [formula, setFormula] = useState('1d20')
   const [rolls, setRolls] = useState<RollResult[]>([])
   const [rollError, setRollError] = useState('')
@@ -124,12 +126,18 @@ function App() {
     deleteSelectedToken()
     if (roomSession) void deleteRemoteToken(roomSession, selectedToken.id)
   }
-  function changeMap(event: React.ChangeEvent<HTMLInputElement>) {
+  async function changeMap(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
-    setMapUrl(URL.createObjectURL(file))
-    setMapName(file.name)
-    resetView()
+    try {
+      await validateMapImage(file)
+      setMapUrl(URL.createObjectURL(file))
+      setMapName(file.name)
+      setMapError('')
+      resetView()
+    } catch (error) {
+      setMapError(error instanceof Error ? error.message : 'Mapa inválido.')
+    }
   }
   function roll(formulaToRoll = formula) {
     try {
@@ -181,6 +189,11 @@ function App() {
             <p className="control-help" title={mapName}>
               {mapName}
             </p>
+            {mapError && (
+              <p className="sync-error" role="alert">
+                {mapError}
+              </p>
+            )}
           </div>
           <div className="control-group">
             <h2>Cuadrícula</h2>
